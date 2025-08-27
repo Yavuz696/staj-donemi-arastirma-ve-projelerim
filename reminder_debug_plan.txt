@@ -1,0 +1,96 @@
+REMINDER DEBUG PLAN
+==================
+
+1. SORUN TANIMI
+----------------
+- Hatırlatıcı (anımsatıcı) eklenmiyor, kaydet butonuna basınca veri listede görünmüyor ve/veya kalıcı olmuyor.
+- Hedef: Hatırlatıcılar eklenebilsin, listede anında görünsün ve uygulama kapanıp açılsa bile kaybolmasın.
+
+2. İLK DURUM ANALİZİ
+---------------------
+- ReminderProvider Hive ile entegre edildi.
+- Reminder modeline ve enum/duration alanlarına TypeAdapter eklendi.
+- main.dart'ta tüm adapterlar register edildi.
+- addReminder ve _saveReminder fonksiyonlarına debugPrint eklendi.
+- Uygulama başlatıldı, ancak kaydetme işlemi halen çalışmıyor.
+
+3. ADIM ADIM ÇÖZÜM PLANI
+------------------------
+Aşağıdaki adımlar sırayla uygulanacak ve her adımda gözlemler bu dosyaya eklenecek:
+
+A) build_runner ile Hive TypeAdapter kodlarını temizle ve yeniden üret
+- build_runner clean ve build_runner build --delete-conflicting-outputs komutları başarıyla çalıştı.
+- Hata çıkmadı, kodlar güncellendi.
+B) ReminderProvider ve AddReminderScreen'de debug loglarını gözlemle
+- ReminderProvider'da initialize, addReminder, updateReminder, deleteReminder fonksiyonlarına try-catch ve debugPrint eklendi.
+- Hata olursa terminalde loglanacak, notifyListeners her durumda çağrılacak.
+- Bir sonraki adımda uygulama başlatılıp loglar gözlemlenecek.
+C) Uygulama açıkken hatırlatıcı ekleniyor mu, listede görünüyor mu?
+D) Uygulama kapanıp açıldığında hatırlatıcılar kalıyor mu?
+E) Hata mesajı veya log varsa, ilgili satırları buraya ekle
+F) Gerekirse model ve provider kodunu tekrar gözden geçir
+G) Sonuç: Sorun çözüldü mü, hangi adımda çözüldü?
+
+---
+Her adımda yapılan işlemler ve sonuçlar aşağıya eklenecek. 
+
+EK: ADIM SAYAR (PEDOMETRE) HASSASİYETİ
+--------------------------------------
+- Sorun: Kullanıcı yatakta kolunu sallayarak alarmı durdurabiliyor, gerçek adım algılanmıyor.
+- Hedef: Sadece gerçek adımlar sayılmalı, kol sallama veya sahte hareketler filtrelenmeli.
+
+Çözüm Yolları:
+1. Sensör seçimini kontrol et (mümkünse TYPE_STEP_DETECTOR gibi gerçek adım sensörü kullan).
+2. StepProvider ve StepCounterService'de adım aralığı ve hızına göre filtre uygula (ör. iki adım arası min 0.5 sn).
+3. Çok kısa sürede çok fazla adım algılanırsa bu adımları geçersiz say.
+4. (İsteğe bağlı) Ayarlar ekranına hassasiyet seçici ekle (düşük, orta, yüksek).
+
+Yapılacaklar:
+- StepProvider ve StepCounterService'de filtreleme kodu ekle.
+- Gerekirse ayarlar ekranına hassasiyet seçici ekle.
+- Test et ve gözlemleri bu dosyaya ekle. 
+
+EK: ADIM SAYAR (PEDOMETRE) HASSASİYETİ - DEVAM
+----------------------------------------------
+- Mevcut StepCounterService mock modda çalışıyor, gerçek sensör verisi alınmıyor.
+- Gerçek sensör entegrasyonu için pedometer veya flutter_health gibi paketler kullanılmalı.
+- Mock modda bile adım arası süreye göre filtreleme eklenebilir (ör. iki adım arası min 0.5 sn).
+- Plan: Önce mock modda filtreleme ekle, sonra gerçek sensör entegrasyonu için örnek kod ve öneri bırak. 
+
+EK: ALARM ÇALMAMA SORUNU - ANALİZ VE ÇÖZÜM
+------------------------------------------
+- Sorun: Adımlı (step) alarm kurulu, günlük çalacak şekilde ayarlı ama alarm çalmıyor.
+- Hedef: Alarm zamanı geldiğinde bildirim/ekran açılmalı ve step alarmda kullanıcıdan gerçek adım atması istenmeli.
+
+TESPİT EDİLEN SORUNLAR:
+1. NotificationService.scheduleAlarm fonksiyonunda eksik fonksiyon tanımı var (line 49'da eksik)
+2. AlarmProvider'da _scheduleAlarmNotification fonksiyonu getNextAlarmTime kontrolü yapıyor ama bu kontrol yanlış olabilir
+3. LocalStorageService ile StorageService arasında çakışma var - iki farklı servis kullanılıyor
+4. Alarm ekleme ekranında hem AlarmProvider.addAlarm hem de NotificationService.scheduleAlarm çağrılıyor (çift çağrı)
+
+ÇÖZÜM ADIMLARI:
+1. NotificationService.scheduleAlarm fonksiyonunu düzelt
+2. AlarmProvider'da _scheduleAlarmNotification fonksiyonunu iyileştir
+3. LocalStorageService/StorageService çakışmasını çöz
+4. Alarm ekleme ekranındaki çift çağrıyı düzelt
+5. Debug logları ekle ve test et
+
+Yapılacaklar:
+- NotificationService.scheduleAlarm fonksiyonunu düzelt
+- AlarmProvider'da _scheduleAlarmNotification fonksiyonunu iyileştir
+- LocalStorageService/StorageService çakışmasını çöz
+- Alarm ekleme ekranındaki çift çağrıyı düzelt
+- Debug logları ekle ve test et
+
+BULGU: main.dart'ta NotificationService.setOnAlarmTriggered fonksiyonu alarm tetiklendiğinde step alarm ekranını açmıyor, sadece log atıyor.
+ÇÖZÜM: Alarm tetiklendiğinde payload'dan alarm tipini okuyup, uygun ekranı (ör. StepAlarmScreen) açacak kod eklenecek. Bunun için global navigator key veya context yönetimi kullanılacak. 
+
+EK: PROJE ADI DEĞİŞİKLİĞİ
+-------------------------
+- Proje adı 'Kıpır Alarmı' olarak değiştirilecek.
+- Yapılacaklar:
+  1. pubspec.yaml dosyasında name ve description güncellenecek.
+  2. Android ve iOS platformlarında uygulama adı ve paket adı güncellenecek.
+  3. Ana ekran başlığı ve uygulama içi görünen isimler güncellenecek.
+  4. Gerekirse README ve dokümanlarda yeni ad kullanılacak.
+- Her adımda yapılan değişiklikler ve gözlemler bu dosyaya eklenecek. 

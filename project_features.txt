@@ -1,0 +1,47 @@
+Alarm Uygulaması Özellik Listesi
+===============================
+
+Mevcut Özellikler (Tarih: 2024-06-09)
+-------------------------------------
+
+0. Proje adı: Kıpır Alarmı (2024-06-09)
+
+1. Ana Sayfa (HomeScreen)
+   - Hızlı alarm kurma (5, 10, 30, 60 dakika)
+   - Son alarmlar, istatistik kartları, özetler
+   - Modern alt menü: Ana Sayfa, Alarmlar, Notlar, Hatırlatıcılar, Ayarlar
+
+2. Alarm Yönetimi
+   - Klasik alarm ekleme
+   - Matematik alarmı (alarmı kapatmak için matematik sorusu çözme)
+   - Adım alarmı (alarmı kapatmak için belirli adım atma)
+   - Alarm için tekrar günleri, ses seçimi, titreşim, etiket, zorluk seviyesi
+   - Alarm listesi ve düzenleme
+
+3. Matematik Alarmı
+   - Zorluk seviyesi ve soru sayısı ayarlanabilir
+   - Yanlış cevapta alarm çalmaya devam eder
+
+4. Adım Alarmı
+   - Zorluk ve hedef adım sayısı ayarlanabilir
+   - Belirli sürede adım atılması gerekir
+
+5. Notlar
+   - Not ekleme, düzenleme, sabitleme, silme
+
+6. Hatırlatıcılar
+   - Bildirim veya alarm türünde hatırlatıcı ekleme
+   - Hatırlatıcı listesi ve düzenleme
+
+7. Ayarlar
+   - Bildirim ayarları
+   - Ses ve ses seviyesi ayarları
+   - Tema (açık/koyu) ve renk ayarları
+   - Yedekleme ve geri yükleme
+   - Uygulama hakkında bilgi
+
+8. Hatırlatıcılar UI Güncellemesi (2024-06-09)
+   - Hatırlatıcı ana ekranı kart tabanlı, filtreli (Tümü, Bugün, Tamamlananlar), swipe ile silme, modern FAB.
+   - Hatırlatıcı ekleme/düzenleme ekranı: büyük tarih/saat seçici, modern segmented tip seçici, alt sabit kaydet/sil butonları, renkli ve sade arayüz.
+
+Not: Bu dosya, uygulamanın mevcut özelliklerini ve ileride eklenecek/güncellenecek tüm fonksiyonları takip etmek için kullanılacaktır. Her yeni özellik eklendiğinde veya çıkarıldığında bu dosya güncellenecektir. 
